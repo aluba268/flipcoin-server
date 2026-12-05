@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from datetime import datetime
 
 import database as db
-from routers import auth, wallet, game
+from routers import auth, wallet, game, admin
 
 # Initialize app
 app = FastAPI(
@@ -41,14 +41,36 @@ async def startup():
     conn = db.get_conn()
     count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     if count == 0:
-        # Create a demo account for testing
+        # Create demo account for testing
         import auth as auth_mod
-        hashed = auth_mod.hash_password("demo123")
+        demo_hash = auth_mod.hash_password("demo123")
         conn.execute(
-            "INSERT INTO users (email, username, password_hash, balance, is_email_verified) VALUES (?, ?, ?, ?, ?)",
-            ("demo@flipcoin.dev", "demouser", hashed, 1000, 1)
+            "INSERT INTO users (email, username, password_hash, balance, is_email_verified, role) VALUES (?, ?, ?, ?, ?, ?)",
+            ("demo@flipcoin.dev", "demouser", demo_hash, 1000, 1, "user")
         )
         conn.commit()
+
+    # Create/set admin account
+    import auth as auth_mod
+    admin_email = os.environ.get("FLIPCOIN_ADMIN_EMAIL", "haoshou@gmail.com")
+    admin_pass = os.environ.get("FLIPCOIN_ADMIN_PASSWORD", "admin123")
+    admin = db.get_user_by_email(admin_email)
+
+    if not admin:
+        hashed = auth_mod.hash_password(admin_pass)
+        cursor = conn.execute(
+            "INSERT INTO users (email, username, password_hash, balance, is_email_verified, role) VALUES (?, ?, ?, ?, ?, ?)",
+            (admin_email, "admin", hashed, 10000, 1, "admin")
+        )
+        conn.commit()
+        print(f"👑 Admin account created: {admin_email} / {admin_pass}")
+    else:
+        # Update role if changed
+        if admin["role"] != "admin":
+            conn.execute("UPDATE users SET role='admin' WHERE email=?", (admin_email,))
+            conn.commit()
+            print(f"👑 Admin role granted to: {admin_email}")
+
     conn.close()
 
 

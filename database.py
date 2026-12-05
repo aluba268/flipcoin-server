@@ -29,6 +29,7 @@ def init_db():
             username TEXT UNIQUE NOT NULL,
             password_hash TEXT NOT NULL,
             balance REAL DEFAULT 0,
+            role TEXT DEFAULT 'user',
             is_email_verified INTEGER DEFAULT 0,
             verification_token TEXT,
             verification_expires DATETIME,
