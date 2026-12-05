@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipCoin — Play & Win</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold: #ffcc00;
+      --green: #4cff7a;
+      --red: #ff4c6a;
+      --dark-bg: #0f0c29;
+      --card-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+    }
+
+    /* ---- Nav ---- */
+    .nav {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(0,0,0,0.3);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-logo { font-size: 1.4rem; font-weight: bold; color: var(--gold); }
+
+    .nav-actions { display: flex; gap: 0.8rem; align-items: center; }
+
+    .nav-btn {
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .nav-btn.outline {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      color: #1a1a2e;
+    }
+
+    .nav-btn:hover { transform: translateY(-1px); }
+
+    .nav-user {
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+
+    .nav-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; color: #1a1a2e;
+    }
+
+    .nav-username { font-size: 0.9rem; }
+
+    /* ---- Container ---- */
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.3rem;
+      text-align: center;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(255,204,0,0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    /* ---- Balance Bar ---- */
+    .balance-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      padding: 1rem 1.5rem;
+      border-radius: 16px;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(255,204,0,0.15);
+    }
+
+    .balance-amount {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--gold);
+    }
+
+    .profit-label { text-align: right; }
+
+    .profit-label span {
+      display: block;
+      font-size: 0.75rem;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .profit-label .amount {
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    .profit-label .amount.positive { color: var(--green); }
+    .profit-label .amount.negative { color: var(--red); }
+    .profit-label .amount.zero     { color: #999; }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    /* ---- Auth Forms ---- */
+    .auth-tabs {
+      display: flex;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 0.7rem;
+      text-align: center;
+      cursor: pointer;
+      background: transparent;
+      color: #aaa;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: rgba(255,204,0,0.15);
+      color: var(--gold);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--gold);
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      width: 100%;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #ff9500);
+      color: #1a1a2e;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: #fff;
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, var(--red), #c0392b);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    /* ---- Bet Section ---- */
+    .bet-quick {
+      display: flex; gap: 0.4rem; margin-bottom: 0.8rem; flex-wrap: wrap;
+    }
+
+    .bet-chip {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      background: rgba(255,204,0,0.08);
+      border: 1px solid rgba(255,204,0,0.2);
+      color: var(--gold);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .bet-chip:hover { background: rgba(255,204,0,0.15); }
+    .bet-chip.active {
+      background: rgba(255,204,0,0.25);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(255,204,0,0.2);
+    }
+
+    .bet-chip.all-in {
+      background: rgba(255,76,106,0.1);
+      border-color: rgba(255,76,106,0.3);
+      color: var(--red);
+    }
+
+    /* ---- Guess Section ---- */
+    .guess-panel {
+      display: flex; gap: 0.8rem; margin-bottom: 1.5rem;
+    }
+
+    .guess-btn {
+      flex: 1;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 2px solid rgba(255,255,255,0.1);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .guess-btn:hover { border-color: rgba(255,204,0,0.3); background: rgba(255,255,255,0.07); }
+
+    .guess-btn.active {
+      border-color: var(--gold);
+      background: rgba(255,204,0,0.1);
+      box-shadow: 0 0 15px rgba(255,204,0,0.15);
+    }
+
+    /* ---- Coin ---- */
+    .coin-area { margin-bottom: 1.5rem; text-align: center; }
+
+    .coin-wrapper {
+      perspective: 600px;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .coin {
+      width: 140px; height: 140px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 2s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+
+    .coin-face {
+      position: absolute; width: 100%; height: 100%;
+      border-radius: 50%;
+      backface-visibility: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; font-weight: bold;
+      border: 5px solid #b8860b;
+    }
+
+    .coin-front {
+      background: radial-gradient(circle at 35% 35%, #ffe066, #f0c000, #d4a000);
+      color: #7a5a00; box-shadow: inset 0 0 30px rgba(184,134,11,0.4), 0 0 20px rgba(255,204,0,0.3);
+    }
+
+    .coin-front::after { content: '♔'; font-size: 3.5rem; }
+
+    .coin-back {
+      background: radial-gradient(circle at 35% 35%, #c0c0c0, #e8e8e8, #a8a8a8);
+      color: #555; transform: rotateX(180deg);
+      box-shadow: inset 0 0 30px rgba(120,120,120,0.4), 0 0 20px rgba(192,192,192,0.3);
+    }
+
+    .coin-back::after { content: '★'; font-size: 3.5rem; }
+
+    /* ---- Result ---- */
+    .result {
+      min-height: 2rem;
+      text-align: center;
+      font-size: 1.2rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .result.win  { color: var(--green); text-shadow: 0 0 15px rgba(76,255,122,0.4); }
+    .result.lose { color: var(--red); text-shadow: 0 0 15px rgba(255,76,106,0.4); }
+
+    /* ---- Deposit Section ---- */
+    .deposit-input-group {
+      display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;
+    }
+
+    .deposit-input-group input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,204,0,0.3);
+      background: rgba(0,0,0,0.3);
+      color: var(--gold);
+      font-size: 1.1rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .deposit-input-group input:focus { border-color: var(--gold); }
+
+    .deposit-address {
+      background: rgba(0,0,0,0.3);
+      padding: 1rem;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: #aaa;
+      margin: 1rem 0;
+      border: 1px dashed rgba(255,255,255,0.1);
+    }
+
+    .deposit-status {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .deposit-status.waiting { background: rgba(255,149,0,0.15); color: #ff9500; }
+    .deposit-status.confirmed { background: rgba(76,255,122,0.15); color: var(--green); }
+
+    /* ---- Transactions/Bets List ---- */
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .list-item:last-child { border-bottom: none; }
+
+    .list-item-left { display: flex; align-items: center; gap: 0.8rem; }
+
+    .list-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .list-icon.deposit  { background: rgba(76,255,122,0.1); }
+    .list-icon.withdraw { background: rgba(255,76,106,0.1); }
+    .list-icon.win      { background: rgba(76,255,122,0.1); }
+    .list-icon.loss     { background: rgba(255,76,106,0.1); }
+
+    .list-text .main { font-weight: 600; font-size: 0.9rem; }
+    .list-text .sub   { font-size: 0.75rem; color: #888; }
+
+    .list-amount { text-align: right; font-weight: bold; font-size: 1rem; }
+    .list-amount.positive { color: var(--green); }
+    .list-amount.negative { color: var(--red); }
+
+    /* ---- Stats Grid ---- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8rem;
+    }
+
+    .stat-box {
+      background: rgba(0,0,0,0.2);
+      padding: 0.8rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-box .val { font-size: 1.3rem; font-weight: bold; color: var(--gold); }
+    .stat-box .lbl { font-size: 0.7rem; color: #888; text-transform: uppercase; margin-top: 0.2rem; }
+
+    /* ---- Toast ---- */
+    .toast-container {
+      position: fixed; top: 1rem; right: 1rem; z-index: 1000;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+
+    .toast {
+      padding: 0.8rem 1.2rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      animation: slideIn 0.3s ease-out, fadeOut 0.5s ease-in 3s forwards;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .toast.success { background: #27ae60; color: #fff; }
+    .toast.error   { background: var(--red); color: #fff; }
+    .toast.info    { background: #2980b9; color: #fff; }
+
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; display: none; } }
+
+    /* ---- Confetti ---- */
+    .confetti-piece {
+      position: fixed; width: 8px; height: 8px; top: -20px; opacity: 0; pointer-events: none;
+    }
+
+    @keyframes confetti-fall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ---- Tab sections (show/hide) ---- */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 520px) {
+      h1 { font-size: 1.8rem; }
+      .balance-bar { flex-direction: column; gap: 0.5rem; text-align: center; }
+      .profit-label { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <div class="nav-logo">🪙 FlipCoin</div>
+    <div class="nav-actions" id="navActions">
+      <!-- Filled by JS based on auth state -->
+    </div>
+  </nav>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ============ NOT LOGGED IN ============ -->
+  <div class="container tab-section active" id="sectionAuth">
+    <h1>🪙 FlipCoin</h1>
+    <p class="subtitle">Register or log in to start betting with USDT</p>
+
+    <div class="card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login" onclick="showAuthTab('login')">Login</button>
+        <button class="auth-tab" data-tab="register" onclick="showAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-gold">Login →</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-input" id="regEmail" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" class="form-input" id="regUsername" placeholder="coolplayer" required minlength="3" maxlength="32">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-input" id="regPassword" placeholder="Min 6 characters" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-gold">Create Account →</button>
+      </form>
+    </div>
+
+    <!-- Demo Login -->
+    <div class="card" style="text-align:center">
+      <p style="color:#888;font-size:0.85rem;margin-bottom:0.8rem">Or use demo account:</p>
+      <button class="btn btn-outline" onclick="demoLogin()">👤 Demo Login</button>
+    </div>
+  </div>
+
+  <!-- ============ PLAYING (LOGGED IN) ============ -->
+  <div class="container tab-section" id="sectionGame">
+    <!-- Balance Bar -->
+    <div class="balance-bar" style="margin-bottom:1rem">
+      <div>
+        <div style="font-size:0.75rem;color:#888;text-transform:uppercase;margin-bottom:0.3rem">Balance</div>
+        <div class="balance-amount" id="navBalance">0.00</div>
+      </div>
+      <div class="profit-label">
+        <span>Today's Profit</span>
+        <span class="amount zero" id="todayProfit">$0</span>
+      </div>
+    </div>
+
+    <!-- Coin -->
+    <div class="coin-area">
+      <div class="coin-wrapper">
+        <div class="coin" id="coin">
+          <div class="coin-face coin-front"></div>
+          <div class="coin-face coin-back"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bet Amount -->
+    <div class="card">
+      <div class="card-title">Bet Amount</div>
+      <div class="bet-quick" id="betChips"></div>
+      <div class="form-group" style="margin-top:0.5rem">
+        <input type="number" class="form-input" id="customBet" placeholder="Custom bet..." min="1"
+               onfocus="clearBetChip()" oninput="if(value) clearBetChip()">
+      </div>
+    </div>
+
+    <!-- Guess -->
+    <div class="guess-panel">
+      <button class="guess-btn active" data-choice="heads" onclick="selectGuess(this)">♔ Heads</button>
+      <button class="guess-btn" data-choice="tails" onclick="selectGuess(this)">★ Tails</button>
+    </div>
+
+    <!-- Flip Button -->
+    <button class="btn btn-gold" id="flipBtn" style="margin-bottom:1rem" onclick="placeBet()">
+      🪙 Flip Coin & Bet
+    </button>
+
+    <!-- Result -->
+    <div class="result" id="result"></div>
+
+    <!-- Tabs: History / Stats / Deposit -->
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem">
+      <button class="nav-btn outline" style="flex:1" onclick="showTab('history')">📜 History</button>
+      <button class="nav-btn outline" style="flex:1" onclick="showTab('stats')">📊 Stats</button>
+      <button class="nav-btn outline" style="flex:1" onclick="showTab('deposit')">💰 Deposit</button>
+    </div>
+
+    <!-- History Tab -->
+    <div id="tabHistory" class="tab-section active">
+      <div class="card">
+        <div class="card-title">Recent Bets</div>
+        <div id="betHistory"></div>
+      </div>
+    </div>
+
+    <!-- Stats Tab -->
+    <div id="tabStats" class="tab-section">
+      <div class="card">
+        <div class="card-title">Your Statistics</div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Deposit Tab -->
+    <div id="tabDeposit" class="tab-section">
+      <div class="card">
+        <div class="card-title">Deposit USDT (TRC20)</div>
+        <p style="color:#888;font-size:0.85rem;margin-bottom:1rem">Send USDT TRC20 to your unique address below:</p>
+
+        <div class="deposit-input-group">
+          <input type="number" id="depositAmount" placeholder="100" min="10" max="10000" value="100">
+        </div>
+
+        <button class="btn btn-green" onclick="requestDepositAddress()" style="margin-bottom:1rem" id="genAddrBtn">
+          📋 Generate Deposit Address
+        </button>
+
+        <div id="depositInfo" style="display:none">
+          <div class="card-title">Your Deposit Address</div>
+          <div class="deposit-address" id="depositAddress"></div>
+          <div class="deposit-status waiting" id="depositStatus">
+            ⏳ Awaiting payment...
+          </div>
+
+          <!-- Demo: auto confirm -->
+          <button class="btn btn-outline" onclick="autoConfirmDeposit()" style="margin-top:0.8rem">
+            🧪 Demo: Auto-Confirm Deposit
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Transactions</div>
+        <div id="transactionList"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const API = '/api';
+  let token = localStorage.getItem('flipcoin_token');
+  let user = null;
+  let betAmount = 10;
+  let choice = 'heads';
+  let currentRotate = 0;
+  let activeDepositId = null;
+
+  // ---- Init ----
+  async function init() {
+    if (token) {
+      try {
+        const res = await api('/auth/me');
+        user = res;
+        showLoggedIn();
+      } catch(e) {
+        logout();
+      }
+    } else {
+      showLoggedInState(false);
+    }
+  }
+
+  // ---- API helper ----
+  async function api(path, opts = {}) {
+    const headers = { 'Content-Type': 'application/json', ...opts.headers };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const res = await fetch(API + path, { ...opts, headers });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ message: res.statusText }));
+      throw new Error(err.message || `HTTP ${res.status}`);
+    }
+    return res.json();
+  }
+
+  // ---- Toasts ----
+  function toast(msg, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+
+  // ---- Auth Tabs ----
+  function showAuthTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  }
+
+  // ---- Auth ----
+  async function handleRegister(e) {
+    e.preventDefault();
+    const email = document.getElementById('regEmail').value;
+    const username = document.getElementById('regUsername').value;
+    const password = document.getElementById('regPassword').value;
+    try {
+      const res = await api('/auth/register', { method: 'POST', body: JSON.stringify({ email, username, password }) });
+      toast(res.message || 'Registration successful!', 'success');
+      // Auto-verify for demo (in production, user would click email link)
+      toast('Demo: Account auto-verified for testing!', 'info');
+    } catch(err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    try {
+      const res = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+      token = res.token;
+      localStorage.setItem('flipcoin_token', token);
+      user = res.user;
+      toast(`Welcome back, ${user.username}!`, 'success');
+      showLoggedIn();
+    } catch(err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  async function demoLogin() {
+    try {
+      const res = await api('/auth/login', { method: 'POST', body: JSON.stringify({ email: 'demo@flipcoin.dev', password: 'demo123' }) });
+      token = res.token;
+      localStorage.setItem('flipcoin_token', token);
+      user = res.user;
+      toast(`Welcome, ${user.username}! You have $${user.balance} to play with.`, 'success');
+      showLoggedIn();
+    } catch(err) {
+      toast(err.message, 'error');
+    }
+  }
+
+  function logout() {
+    token = null;
+    user = null;
+    localStorage.removeItem('flipcoin_token');
+    document.getElementById('sectionGame').classList.remove('active');
+    showLoggedInState(false);
+    showAuthTab('login');
+  }
+
+  function showLoggedInState(loggedIn) {
+    const nav = document.getElementById('navActions');
+    if (loggedIn && user) {
+      nav.innerHTML = `
+        <div class="nav-user">
+          <div class="nav-avatar">${user.username.charAt(0).toUpperCase()}</div>
+          <span class="nav-username">${user.username}</span>
+        </div>
+        <button class="nav-btn outline" onclick="showTab('deposit')">💰 Deposit</button>
+        <button class="nav-btn outline" onclick="logout()" style="color:var(--red)">Logout</button>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="nav-btn outline" onclick="document.getElementById('sectionAuth').classList.add('active'); showLoggedInState(false);">Login</button>
+        <button class="nav-btn primary" onclick="showAuthTab('register')">Register</button>
+      `;
+    }
+  }
+
+  function showLoggedIn() {
+    document.getElementById('sectionAuth').classList.remove('active');
+    document.getElementById('sectionGame').classList.add('active');
+    showLoggedInState(true);
+    updateBalance();
+    loadBets();
+    loadStats();
+    renderBetChips();
+  }
+
+  // ---- Balance ----
+  async function updateBalance() {
+    try {
+      const res = await api('/wallet/balance');
+      document.getElementById('navBalance').textContent = `$${res.balance.toFixed(2)}`;
+    } catch(err) { toast(err.message, 'error'); }
+  }
+
+  // ---- Bet Chips ----
+  function renderBetChips() {
+    const chips = [10, 25, 50, 100];
+    if (user && user.balance >= 500) chips.push(500);
+    if (user && user.balance >= 1000) chips.push(1000);
+
+    let html = chips.map(v =>
+      `<div class="bet-chip ${betAmount===v?'active':''}" onclick="selectBet(${v}, this)">${v}</div>`
+    ).join('');
+
+    if (user && user.balance > 0) {
+      html += `<div class="bet-chip all-in ${betAmount>=user.balance?'active':''}" onclick="selectAllIn(this)">ALL IN 🔥</div>`;
+    }
+    document.getElementById('betChips').innerHTML = html;
+  }
+
+  function selectBet(amount, el) {
+    betAmount = Math.min(amount, user ? user.balance : amount);
+    clearBetChip();
+    el.classList.add('active');
+    renderBetChips();
+  }
+
+  function selectAllIn(el) {
+    if (!user) return;
+    betAmount = user.balance;
+    clearBetChip();
+    document.getElementById('customBet').value = '';
+    el.classList.add('active');
+    renderBetChips();
+  }
+
+  function clearBetChip() {
+    document.querySelectorAll('.bet-chip').forEach(c => c.classList.remove('active'));
+  }
+
+  // ---- Guess ----
+  function selectGuess(el) {
+    document.querySelectorAll('.guess-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    choice = el.dataset.choice;
+  }
+
+  // ---- Place Bet (calls backend) ----
+  async function placeBet() {
+    if (!user || !token) { toast('Please log in first!', 'error'); return; }
+
+    let amount = betAmount;
+    const custom = document.getElementById('customBet').value;
+    if (custom) amount = parseFloat(custom);
+
+    if (amount < 1 || amount > user.balance) {
+      toast(`Bet between $1 and $${user.balance.toFixed(2)}`, 'error');
+      return;
+    }
+
+    const btn = document.getElementById('flipBtn');
+    btn.disabled = true;
+    document.getElementById('result').textContent = '🎰 Flipping...';
+    document.getElementById('result').className = 'result';
+
+    try {
+      const res = await api('/game/bet', { method: 'POST', body: JSON.stringify({ coin_side: choice, amount }) });
+
+      // Animate coin
+      animateCoinFlip(res.result);
+
+      setTimeout(() => {
+        const wonClass = res.won ? 'win' : 'lose';
+        const emoji = res.won ? '🎉' : '😢';
+        document.getElementById('result').textContent = `${emoji} ${res.message}`;
+        document.getElementById('result').className = `result ${wonClass}`;
+
+        if (res.won) spawnConfetti();
+
+        updateBalance();
+        loadBets();
+        renderBetChips();
+      }, 50);
+    } catch(err) {
+      toast(err.message, 'error');
+      document.getElementById('result').textContent = '⚠️ ' + err.message;
+      document.getElementById('result').className = 'result lose';
+    }
+
+    btn.disabled = false;
+  }
+
+  function animateCoinFlip(result) {
+    const coin = document.getElementById('coin');
+    const extraSpins = 5 + Math.floor(Math.random() * 3);
+    let newRotate;
+
+    if (result === 'heads') {
+      newRotate = currentRotate + extraSpins * 360;
+    } else {
+      newRotate = currentRotate + 180 + extraSpins * 360;
+    }
+    currentRotate = newRotate;
+    coin.style.transform = `rotateX(${currentRotate}deg)`;
+  }
+
+  // ---- Load Bets ----
+  async function loadBets() {
+    try {
+      const res = await api('/game/bets');
+      const list = document.getElementById('betHistory');
+      if (res.bets.length === 0) {
+        list.innerHTML = '<p style="color:#888;text-align:center">No bets yet.</p>';
+        return;
+      }
+      list.innerHTML = res.bets.map(b => `
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon ${b.won ? 'win' : 'loss'}">${b.won ? '🎉' : '😢'}</div>
+            <div class="list-text">
+              <div class="main">${b.result === 'heads' ? '♔ Heads' : '★ Tails'}</div>
+              <div class="sub">Bet $${b.bet_amount} on ${b.coin_side}</div>
+            </div>
+          </div>
+          <div class="list-amount ${b.payout >= b.bet_amount ? 'positive' : 'negative'}">
+            ${b.payout > 0 ? '+' : '-'}$${Math.abs(b.won ? b.payout - b.bet_amount : b.bet_amount).toFixed(2)}
+          </div>
+        </div>
+      `).join('');
+    } catch(err) { /* silent */ }
+  }
+
+  // ---- Load Stats ----
+  async function loadStats() {
+    try {
+      const res = await api('/game/stats');
+      const grid = document.getElementById('statsGrid');
+      grid.innerHTML = `
+        <div class="stat-box"><div class="val">${res.total_bets || 0}</div><div class="lbl">Total Bets</div></div>
+        <div class="stat-box"><div class="val" style="color:var(--green)">${res.win_rate.toFixed(1)}%</div><div class="lbl">Win Rate</div></div>
+        <div class="stat-box"><div class="val" style="color:var(--green)">$${(res.total_winnings || 0).toFixed(0)}</div><div class="lbl">Winnings</div></div>
+        <div class="stat-box"><div class="val" style="color:${(res.net_profit||0)>=0?'var(--green)':'var(--red)'}">$${(res.net_profit || 0).toFixed(2)}</div><div class="lbl">Net Profit</div></div>
+        <div class="stat-box"><div class="val">${res.max_bet || 0}</div><div class="lbl">Max Bet</div></div>
+        <div class="stat-box"><div class="val">${res.avg_bet || 0}</div><div class="lbl">Avg Bet</div></div>
+      `;
+    } catch(err) { /* silent */ }
+  }
+
+  // ---- Tabs ----
+  function showTab(tab) {
+    document.querySelectorAll('#sectionGame .tab-section').forEach(s => s.classList.remove('active'));
+    const map = { history: 'tabHistory', stats: 'tabStats', deposit: 'tabDeposit' };
+    if (map[tab]) document.getElementById(map[tab]).classList.add('active');
+
+    if (tab === 'deposit') loadTransactions();
+  }
+
+  // ---- Deposit ----
+  async function requestDepositAddress() {
+    try {
+      const amount = parseFloat(document.getElementById('depositAmount').value) || 100;
+      const res = await api('/wallet/deposit/address', { method: 'POST', body: JSON.stringify({ amount }) });
+      activeDepositId = res.deposit_id;
+      document.getElementById('depositAddress').textContent = res.address;
+      document.getElementById('depositInfo').style.display = 'block';
+      toast('Address generated! Send USDT to deposit.', 'info');
+    } catch(err) { toast(err.message, 'error'); }
+  }
+
+  async function autoConfirmDeposit() {
+    try {
+      const res = await api('/wallet/deposit/auto-confirm', { method: 'POST' });
+      toast(`+${res.amount} USDT deposited! Balance: $${res.new_balance.toFixed(2)}`, 'success');
+      updateBalance();
+      document.getElementById('depositStatus').textContent = `✅ Confirmed!`;
+      document.getElementById('depositStatus').className = 'deposit-status confirmed';
+      loadTransactions();
+    } catch(err) { toast(err.message, 'error'); }
+  }
+
+  // ---- Transactions ----
+  async function loadTransactions() {
+    try {
+      const res = await api('/wallet/transactions');
+      const list = document.getElementById('transactionList');
+      if (res.transactions.length === 0) {
+        list.innerHTML = '<p style="color:#888;text-align:center">No transactions yet.</p>';
+        return;
+      }
+      list.innerHTML = res.transactions.map(t => `
+        <div class="list-item">
+          <div class="list-item-left">
+            <div class="list-icon ${t.type === 'deposit' || t.type === 'win' ? 'deposit' : 'withdraw'}">
+              ${t.type === 'deposit' ? '💰' : t.type === 'withdraw' ? '💸' : t.type === 'win' ? '🎉' : '😢'}
+            </div>
+            <div class="list-text">
+              <div class="main" style="text-transform:capitalize">${t.description}</div>
+              <div class="sub">${new Date(t.created_at).toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="list-amount ${t.amount > 0 ? 'positive' : 'negative'}">
+            ${t.amount > 0 ? '+' : '-'}$${Math.abs(t.amount).toFixed(2)}
+          </div>
+        </div>
+      `).join('');
+    } catch(err) { /* silent */ }
+  }
+
+  // ---- Confetti ----
+  function spawnConfetti() {
+    const colors = ['#ffcc00','#ff6b6b','#4cff7a','#6bb5ff','#d980ff'];
+    for (let i = 0; i < 50; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (6 + Math.random() * 8) + 'px';
+      el.style.height = (6 + Math.random() * 8) + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.animation = `confetti-fall ${1.5 + Math.random() * 2}s ease-in ${Math.random() * 0.6}s forwards`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+  }
+
+  // ---- Start ----
+  init();
+</script>
+
+</body>
+</html>
