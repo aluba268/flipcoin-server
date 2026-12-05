@@ -86,6 +86,7 @@ async def root():
 app.include_router(auth.router)
 app.include_router(wallet.router)
 app.include_router(game.router)
+app.include_router(admin.router)
 
 
 # ---- Health check ----
